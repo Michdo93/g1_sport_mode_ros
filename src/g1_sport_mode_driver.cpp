@@ -9,7 +9,7 @@ public:
     G1SportModeDriver() : Node("g1_sport_mode_driver")
     {
         // Create a publisher for the Unitree API requests
-        request_publisher_ = this->create_publisher<unitree_api::msg::Request>("sport_mode/request", 10);
+        request_publisher_ = this->create_publisher<unitree_api::msg::Request>("api/sport/request", 10);
 
         // Create a subscriber for the cmd_vel topic
         cmd_vel_subscriber_ = this->create_subscription<geometry_msgs::msg::Twist>(
