@@ -29,11 +29,32 @@ This package provides a bridge between ROS2 navigation commands and the Unitree 
 - `linear.y` → `vy` (left/right strafe velocity)  
 - `angular.z` → `vyaw` (yaw rotation velocity)
 
+### g1_sport_ros.py
+
+A Python ROS2 node that directly subscribes to `cmd_vel` and controls the G1 robot in sport mode.
+
+**Subscribed Topics:**
+- `/cmd_vel` (`geometry_msgs/Twist`) - Maps to linear and angular velocities for the robot
+
+**Features:**
+- **Interface Parameter:** Accepts `interface` as a parameter for the network interface (default `enp2s0`)
+- **Throttled Logging:** Logs every 100 messages for optimal performance
+- **Safety:** Ensures robot stops on exit or in case of errors
+
+**Usage:**
+```bash
+ros2 run g1_sport_mode_ros g1_sport_ros
+```
+
+This node is designed to provide real-time control of the G1 robot, translating `geometry_msgs/Twist` commands into movement using the Unitree SDK.
+
 ## Dependencies
 
 - `rclcpp` - ROS2 C++ client library
+- `rclpy` - ROS2 Python client library
 - `geometry_msgs` - Standard ROS geometry messages
 - `unitree_api` - Unitree robot API messages
+- `unitree_sdk2_python` - Unitree SDK2 Python bindings
 
 ## Building
 

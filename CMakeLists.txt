@@ -30,6 +30,11 @@ ament_target_dependencies(g1_sport_mode_driver rclcpp geometry_msgs unitree_api)
 install(TARGETS g1_sport_mode_driver
   DESTINATION lib/${PROJECT_NAME})
 
+install(PROGRAMS
+  src/g1_sport_ros.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
