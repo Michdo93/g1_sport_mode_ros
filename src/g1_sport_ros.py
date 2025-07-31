@@ -11,7 +11,7 @@ class G1SportRosNode(Node):
         super().__init__('g1_sport_ros_node')
         
         # Declare and get interface parameter
-        self.declare_parameter('interface', 'enp2s0')
+        self.declare_parameter('interface', 'eth0')
         self.interface = self.get_parameter('interface').get_parameter_value().string_value
         
         # Initialize message counter for throttled logging
@@ -26,6 +26,7 @@ class G1SportRosNode(Node):
             
             # Create and initialize LocoClient
             self.client = LocoClient()
+            self.client.SetTimeout(10.0)
             self.client.Init()
             
             self.get_logger().info('G1 SDK initialized successfully')
@@ -45,6 +46,7 @@ class G1SportRosNode(Node):
             raise
     
     def cmd_vel_callback(self, msg):
+        self.get_logger().info(f"Received cmd_vel message: vx={msg.linear.x:.3f}, vy={msg.linear.y:.3f}, omega={msg.angular.z:.3f}")
         """
         Callback function for cmd_vel messages.
         Maps Twist message to G1 movement commands.
@@ -59,7 +61,7 @@ class G1SportRosNode(Node):
         
         try:
             # Send movement command to G1
-            self.client.Move(vx, vy, omega, continous_move=True)
+            self.client.Move(vx, vy, omega)
             
             # Throttled logging for performance - only log every N messages
             if self.message_count % self.log_every_n_messages == 0:

@@ -33,17 +33,27 @@ This package provides a bridge between ROS2 navigation commands and the Unitree 
 
 A Python ROS2 node that directly subscribes to `cmd_vel` and controls the G1 robot in sport mode.
 
+**⚠️ IMPORTANT: This node must run in a separate ROS domain (e.g., domain 1) to avoid DDS conflicts with the Unitree SDK.**
+
 **Subscribed Topics:**
 - `/cmd_vel` (`geometry_msgs/Twist`) - Maps to linear and angular velocities for the robot
 
 **Features:**
-- **Interface Parameter:** Accepts `interface` as a parameter for the network interface (default `enp2s0`)
+- **Interface Parameter:** Accepts `interface` as a parameter for the network interface (default `eth0`)
 - **Throttled Logging:** Logs every 100 messages for optimal performance
 - **Safety:** Ensures robot stops on exit or in case of errors
+- **Domain Separation:** Uses separate ROS domain to prevent DDS conflicts
 
 **Usage:**
 ```bash
-ros2 run g1_sport_mode_ros g1_sport_ros
+# Run the node in ROS domain 1 (REQUIRED)
+ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py --ros-args -p interface:=eth0
+```
+
+**Sending commands (from same domain):**
+```bash
+# In another terminal, use the same domain
+ROS_DOMAIN_ID=1 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
 This node is designed to provide real-time control of the G1 robot, translating `geometry_msgs/Twist` commands into movement using the Unitree SDK.
@@ -101,6 +111,26 @@ The node uses Unitree API ID `1004` for sport mode control with JSON-formatted p
 }
 ```
 
+## Domain Configuration
+
+**Critical Requirement**: The `g1_sport_ros.py` node must run in a separate ROS domain to avoid DDS conflicts.
+
+- **Unitree SDK**: Uses DDS domain 0 to communicate with the G1 robot
+- **ROS2 Node**: Must use domain 1 (or any domain != 0) to avoid conflicts
+- **All ROS2 tools**: Must use the same domain as the node to communicate
+
+**Example workflow:**
+```bash
+# Terminal 1: Start the G1 control node
+ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py --ros-args -p interface:=eth0
+
+# Terminal 2: Control with keyboard
+ROS_DOMAIN_ID=1 ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+# Terminal 3: Check topics
+ROS_DOMAIN_ID=1 ros2 topic list
+```
+
 ## Safety Notes
 
 - Ensure the robot is in a safe environment before testing
@@ -110,15 +140,22 @@ The node uses Unitree API ID `1004` for sport mode control with JSON-formatted p
 
 ## Troubleshooting
 
-1. **No response from robot**: 
+1. **ChannelFactory create domain error**:
+   - **Solution**: Run the node with `ROS_DOMAIN_ID=1` (or any domain != 0)
+   - **Cause**: DDS domain conflict between ROS2 and Unitree SDK
+   - **Command**: `ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py`
+
+2. **No response from robot**: 
    - Verify the robot is in sport mode
    - Check that `unitree_api` messages are being published correctly
+   - Ensure network interface parameter is correct (default: eth0)
 
-2. **Build errors**:
+3. **Build errors**:
    - Ensure all dependencies are installed
    - Verify `unitree_api` package is built and sourced
+   - Run `rosdep install --from-paths src --ignore-src -r -y`
 
-3. **Connection issues**:
+4. **Connection issues**:
    - Check network connectivity to the robot
    - Verify Unitree API is accessible
 
