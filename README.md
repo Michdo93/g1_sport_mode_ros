@@ -46,6 +46,9 @@ A Python ROS2 node that directly subscribes to `cmd_vel` and controls the G1 rob
 
 **Usage:**
 ```bash
+# IMPORTANT: Unset CYCLONEDDS_HOME (set by G1 manufacturer) before running
+unset CYCLONEDDS_HOME
+
 # Run the node in ROS domain 1 (REQUIRED)
 ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py --ros-args -p interface:=eth0
 ```
@@ -121,7 +124,8 @@ The node uses Unitree API ID `1004` for sport mode control with JSON-formatted p
 
 **Example workflow:**
 ```bash
-# Terminal 1: Start the G1 control node
+# Terminal 1: Start the G1 control node (unset CYCLONEDDS_HOME first!)
+unset CYCLONEDDS_HOME
 ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py --ros-args -p interface:=eth0
 
 # Terminal 2: Control with keyboard
@@ -140,22 +144,27 @@ ROS_DOMAIN_ID=1 ros2 topic list
 
 ## Troubleshooting
 
-1. **ChannelFactory create domain error**:
+1. **DDS_RETCODE_BAD_PARAMETER during CyclonDDS topic initialization**:
+   - **Cause**: Conflicting CyclonDDS installations due to CYCLONEDDS_HOME environment variable set by G1 manufacturer
+   - **Solution**: Unset the CYCLONEDDS_HOME variable before running the node
+   - **Command**: `unset CYCLONEDDS_HOME && ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py --ros-args -p interface:=eth0`
+
+2. **ChannelFactory create domain error**:
    - **Solution**: Run the node with `ROS_DOMAIN_ID=1` (or any domain != 0)
    - **Cause**: DDS domain conflict between ROS2 and Unitree SDK
    - **Command**: `ROS_DOMAIN_ID=1 ros2 run g1_sport_mode_ros g1_sport_ros.py`
 
-2. **No response from robot**: 
+3. **No response from robot**: 
    - Verify the robot is in sport mode
    - Check that `unitree_api` messages are being published correctly
    - Ensure network interface parameter is correct (default: eth0)
 
-3. **Build errors**:
+4. **Build errors**:
    - Ensure all dependencies are installed
    - Verify `unitree_api` package is built and sourced
    - Run `rosdep install --from-paths src --ignore-src -r -y`
 
-4. **Connection issues**:
+5. **Connection issues**:
    - Check network connectivity to the robot
    - Verify Unitree API is accessible
 
