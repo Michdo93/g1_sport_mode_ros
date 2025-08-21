@@ -46,27 +46,46 @@ class G1SportRosNode(Node):
             raise
     
     def cmd_vel_callback(self, msg):
-        self.get_logger().info(f"Received cmd_vel message: vx={msg.linear.x:.3f}, vy={msg.linear.y:.3f}, omega={msg.angular.z:.3f}")
         """
         Callback function for cmd_vel messages.
         Maps Twist message to G1 movement commands.
+        Applies minimum velocity threshold for G1's movement constraints.
         """
         # Extract velocity components
         vx = msg.linear.x   # Forward/backward velocity (m/s)
         vy = msg.linear.y   # Left/right velocity (m/s) 
         omega = msg.angular.z  # Rotational velocity (rad/s)
         
+        # Apply minimum velocity threshold while preserving direction
+        def apply_min_threshold(vel, min_threshold=0.2):
+            if abs(vel) > 0.0 and abs(vel) < min_threshold:
+                # Scale to minimum while preserving sign/direction
+                return math.copysign(min_threshold, vel)
+            return vel
+        
+        # Apply threshold to each axis independently
+        vx_adjusted = apply_min_threshold(vx)
+        vy_adjusted = apply_min_threshold(vy)
+        # Omega doesn't need adjustment - rotation works at low speeds
+        
         # Increment message counter
         self.message_count += 1
         
+        # Log when adjustments are made (but still throttled)
+        velocity_adjusted = (vx != vx_adjusted or vy != vy_adjusted)
+        if velocity_adjusted and self.message_count % 50 == 0:  # Log adjustments more frequently
+            self.get_logger().info(
+                f"Velocity adjusted: vx {vx:.3f}->{vx_adjusted:.3f}, vy {vy:.3f}->{vy_adjusted:.3f}, omega: {omega:.3f}"
+            )
+        
         try:
             # Send movement command to G1
-            self.client.Move(vx, vy, omega)
+            self.client.Move(vx_adjusted, vy_adjusted, omega)
             
             # Throttled logging for performance - only log every N messages
             if self.message_count % self.log_every_n_messages == 0:
                 self.get_logger().info(
-                    f'Processed {self.message_count} commands. Latest: vx: {vx:.3f}, vy: {vy:.3f}, omega: {omega:.3f}'
+                    f'Processed {self.message_count} commands. Latest: vx: {vx_adjusted:.3f}, vy: {vy_adjusted:.3f}, omega: {omega:.3f}'
                 )
             
         except Exception as e:
