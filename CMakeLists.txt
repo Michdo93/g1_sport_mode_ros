@@ -20,8 +20,8 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(unitree_api REQUIRED)
-
 add_executable(g1_sport_mode_driver src/g1_sport_mode_driver.cpp)
+
 target_include_directories(g1_sport_mode_driver PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -32,6 +32,7 @@ install(TARGETS g1_sport_mode_driver
 
 install(PROGRAMS
   src/g1_sport_ros.py
+  src/g1_sport_multiprocess.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
